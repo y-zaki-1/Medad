@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مِداد | حيث تبدأ الحكاية</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{--bg:#F8FAFC;--card:#fff;--ink:#0F172A;--line:#0000000d}
+.dark{--bg:#090D16;--card:#121928;--ink:#E8EEF7;--line:#ffffff1a;color-scheme:dark}
+body{font-family:'IBM Plex Sans Arabic',sans-serif;color:var(--ink);background:radial-gradient(50rem 30rem at 90% 0,#05966922,transparent),radial-gradient(40rem 30rem at 0 40%,#F59E0B14,transparent),var(--bg);min-height:100vh}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1.5rem}
+.glass{background:color-mix(in srgb,var(--card) 75%,transparent);backdrop-filter:blur(24px);border:1px solid var(--line)}
+.btn{border-radius:99px;padding:.5rem 1.1rem;font-weight:600;border:1px solid var(--line);transition:.25s cubic-bezier(.2,.8,.2,1)}
+.btn:hover{transform:translateY(-2px)}
+.pri,.on{background:#059669;color:#fff}
+.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:1rem;padding:.6rem 1rem}
+.cover{aspect-ratio:2/3;border-radius:.4rem 1rem 1rem .4rem;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:1rem;box-shadow:-14px 18px 30px #0004,inset -10px 0 12px #0003;transition:.5s cubic-bezier(.2,.8,.2,1)}
+.tilt{perspective:900px;cursor:pointer}.tilt:hover .cover{transform:rotateY(14deg) translateY(-8px)}
+dialog{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:1.5rem;padding:1.25rem;width:min(46rem,94vw);max-height:90vh}
+dialog::backdrop{background:#0008;backdrop-filter:blur(6px)}
+#drawer{margin:0 auto 0 0;height:100dvh;max-height:100dvh;width:min(26rem,100vw);border-radius:0 1.5rem 1.5rem 0}
+#toast{inset:auto auto 1.5rem 1.5rem;margin:0;border:0;border-radius:99px;padding:.7rem 1.3rem;background:#0F172A;color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="sticky top-3 z-20 max-w-6xl mx-auto px-3">
+<nav class="glass rounded-3xl p-3 flex flex-wrap items-center gap-2">
+<a href="#" class="flex items-center gap-2 text-2xl font-bold">
+<svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="url(#g)" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#047857"/><stop offset="1" stop-color="#6EE7B7"/></linearGradient></defs><path d="M3 27l17 6 17-6V14M3 14v13M20 3l8 12-8 13-8-13zM20 3v13"/><circle cx="20" cy="18" r="2"/></svg>مِداد</a>
+<div class="relative order-last w-full md:order-none md:w-auto md:flex-1">
+<input id="search" class="field !rounded-full" placeholder="ابحث بالعنوان أو المؤلف أو التصنيف" autocomplete="off">
+<div id="suggest" class="card absolute inset-x-0 top-12 p-2 hidden"></div>
+</div>
+<div class="flex gap-1 ms-auto items-center">
+<button class="btn" data-act="theme" aria-label="تبديل المظهر">◐</button>
+<button class="btn" data-act="wishlist" aria-label="المفضلة">♡ <span id="wishCount"></span></button>
+<button class="btn" data-act="cart">السلة <span id="cartCount" class="pri rounded-full px-2 inline-block transition"></span></button>
+<div id="account" class="relative"></div>
+</div>
+</nav>
+</header>
+<main class="max-w-6xl mx-auto px-3 py-6 space-y-10">
+<section class="grid md:grid-cols-3 gap-4">
+<div id="hero" class="card md:col-span-2 md:row-span-2 p-6 flex flex-col sm:flex-row gap-8 items-center"></div>
+<div class="card p-6"><p class="text-4xl font-bold text-emerald-600">12</p><p>كتاباً مختاراً بين الرواية والمعرفة</p><p class="mt-3 text-amber-500 font-semibold">شحن مجاني من 600 ج.م</p></div>
+<div id="challenge" class="card p-6"></div>
+</section>
+<section id="catalog">
+<h2 class="text-3xl font-bold mb-4">رفوف مِداد</h2>
+<div id="chips" class="flex flex-wrap gap-2 mb-3"></div>
+<select id="sort" class="field !w-auto mb-6" aria-label="الترتيب"><option value="sales">الأكثر مبيعاً</option><option value="low">السعر: من الأقل للأعلى</option><option value="high">السعر: من الأعلى للأقل</option><option value="rate">الأعلى تقييماً</option></select>
+<div id="grid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+</section>
+</main>
+<footer class="max-w-6xl mx-auto px-3 pb-8 space-y-6">
+<div class="rounded-3xl p-8 text-white bg-gradient-to-l from-emerald-700 to-emerald-500">
+<h2 class="text-2xl font-bold mb-3">اشترك في نشرتنا الأدبية</h2>
+<form id="news" novalidate class="flex gap-2 max-w-md"><input type="email" name="email" class="field text-slate-900 !bg-white" placeholder="بريدك الإلكتروني"><button class="btn bg-slate-900">اشترك</button></form>
+<p id="newsMsg" class="mt-2" role="status"></p>
+</div>
+<div class="grid sm:grid-cols-3 gap-4 text-sm"><p><b>مِداد</b><br>حيث تبدأ الحكاية</p><p><b>المتجر</b><br><a href="#catalog">تصفّح الكتب</a></p><p><b>تنبيه</b><br>متجر تجريبي، ولا تُنفَّذ فيه طلبات أو مدفوعات حقيقية.</p></div>
+</footer>
+<dialog id="modal"><button class="btn float-left" data-act="close" aria-label="إغلاق">✕</button><div id="body"></div></dialog>
+<dialog id="drawer"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+<script>
+const $=s=>document.querySelector(s)
+const memory={}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('medad_'+k))??memory[k]??d}catch{return memory[k]??d}},set(k,v){memory[k]=v;try{localStorage.setItem('medad_'+k,JSON.stringify(v))}catch{}}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const books=[
+['أرض زيكولا','عمرو عبد الحميد','خيال علمي',120,150,4.5,8,95,'رحلة شاب إلى أرض غريبة يصبح فيها الذكاء هو العملة.'],
+['يوتوبيا','أحمد خالد توفيق','خيال علمي',95,110,4.4,5,80,'مستقبل قاتم تفصل فيه الأسوار بين الأثرياء والمهمّشين.'],
+['في قلبي أنثى عبرية','خولة حمدي','روايات',130,160,4.3,12,85,'حكاية عن الإيمان والهوية والحب في زمن الصراع.'],
+['قواعد العشق الأربعون','إليف شافاق','روايات',180,220,4.6,7,92,'حكايتان متوازيتان تتقاطعان حول جلال الدين الرومي وشمس التبريزي.'],
+['العادات الذرية','جيمس كلير','تطوير الذات',220,260,4.8,20,100,'كيف تصنع التغييرات الصغيرة المتراكمة نتائج كبيرة.'],
+['مئة عام من العزلة','غابرييل غارسيا ماركيز','روايات',250,290,4.5,3,75,'ملحمة أجيال عائلة بوينديا في قرية ماكوندو.'],
+['الفيل الأزرق','أحمد مراد','علم نفس',160,190,4.4,9,88,'طبيب نفسي يواجه لغزاً يعيده إلى ماضيه.'],
+['ثلاثية غرناطة','رضوى عاشور','تاريخ',280,340,4.9,6,83,'أسرة أندلسية تقاوم النسيان بعد سقوط غرناطة.'],
+['الأب الغني والأب الفقير','روبرت كيوساكي','تطوير الذات',175,200,4.2,15,90,'دروس في التفكير المالي من خلال نموذجين متناقضين.'],
+['خوف','أسامة المسلم','روايات',140,170,3.9,0,70,'رحلة مشوّقة في عوالم الغموض والمجهول.'],
+['عزازيل','يوسف زيدان','تاريخ',190,230,4.5,4,78,'مذكرات راهب في القرن الخامس تمزقه الأسئلة.'],
+['فن اللامبالاة','مارك مانسون','علم نفس',165,210,4.1,11,97,'دعوة صريحة لاختيار ما يستحق اهتمامك فعلاً.']
+].map(([title,author,genre,price,old,rating,stock,sales,about],id)=>({id,title,author,genre,price,old,rating,stock,sales,about}))
+const formats={paper:['غلاف ورقي',1],hard:['غلاف مقوى',1.5],ebook:['كتاب إلكتروني',.6]}
+const state={genre:'الكل',top:false,cart:store.get('cart',{}),wish:store.get('wish',[]),user:store.get('user',null),reviews:store.get('reviews',{}),orders:store.get('orders',[]),goal:store.get('goal',{target:24,read:0}),promo:false,format:'paper',book:0,size:20,signup:false}
+const price=(b,f)=>Math.round(b.price*formats[f][1])
+const money=n=>n.toLocaleString('en')+' ج.م'
+const cover=(b,c='')=>`<div class="cover ${c}" style="background:linear-gradient(145deg,hsl(${b.id*47+150} 55% 38%),hsl(${b.id*47+185} 60% 16%))"><small>${b.author}</small><b class="text-xl leading-relaxed">${b.title}</b><small>مِداد</small></div>`
+const dist=b=>{const d=[0,0,0,0,0,0],f=Math.floor(b.rating),h=Math.round((b.rating-f)*20);d[f]=20-h;if(h)d[f+1]=h;(state.reviews[b.id]||[]).forEach(r=>d[r.stars]++);return d}
+const score=b=>{const d=dist(b);return d.reduce((s,n,i)=>s+n*i,0)/d.reduce((a,n)=>a+n)}
+const toast=m=>{const t=$('#toast');t.textContent=m;if(t.hidePopover){t.hidePopover();t.showPopover()}clearTimeout(toast.id);toast.id=setTimeout(()=>t.hidePopover?.(),2500)}
+const open=h=>{$('#body').innerHTML=h;if(!$('#modal').open)$('#modal').showModal();$('#modal').scrollTop=0}
+const addBtn=(b,f='paper')=>`<button class="btn pri" data-act="add" data-id="${b.id}" data-f="${f}" ${b.stock||f==='ebook'?'':'disabled'}>${b.stock||f==='ebook'?'أضف إلى السلة':'نفدت النسخ'}</button>`
+const heart=b=>`<button class="btn" data-act="wish" data-id="${b.id}" aria-label="المفضلة">${state.wish.includes(b.id)?'♥':'♡'}</button>`
+function renderGrid(){
+const s=$('#sort').value
+const list=books.filter(b=>(state.genre==='الكل'||b.genre===state.genre)&&(!state.top||score(b)>=4)).sort((a,b)=>s==='low'?a.price-b.price:s==='high'?b.price-a.price:s==='rate'?score(b)-score(a):b.sales-a.sales)
+$('#chips').innerHTML=['الكل','روايات','تطوير الذات','خيال علمي','تاريخ','علم نفس'].map(g=>`<button class="btn ${g===state.genre?'on':''}" data-act="genre" data-v="${g}">${g}</button>`).join('')+`<button class="btn ${state.top?'on':''}" data-act="top">★ 4+ نجوم</button>`
+$('#grid').innerHTML=list.map(b=>`<article class="card p-3 flex flex-col gap-2"><div class="tilt" data-act="book" data-id="${b.id}" tabindex="0" role="button">${cover(b)}</div><button class="font-semibold text-start" data-act="book" data-id="${b.id}">${b.title}</button><small>${b.author}</small><small><span class="text-amber-500">★ ${score(b).toFixed(1)}</span> ، ${b.stock?b.stock<6?'بقي '+b.stock+' فقط':'متوفر':'غير متوفر'}</small><p><b>${money(b.price)}</b> <s class="text-xs opacity-60">${money(b.old)}</s> <span class="text-xs bg-amber-400 text-black rounded-full px-2">خصم ${Math.round(100-b.price/b.old*100)}%</span></p><div class="flex gap-1 mt-auto text-sm">${addBtn(b)}${heart(b)}</div></article>`).join('')||'<p>لا توجد كتب بهذه التصفية. جرّب تصنيفاً آخر.</p>'
+}
+function renderHeader(){
+$('#cartCount').textContent=Object.values(state.cart).reduce((a,n)=>a+n,0)
+$('#wishCount').textContent=state.wish.length
+const u=state.user
+$('#account').innerHTML=u?`<button class="btn" data-act="menu"><span class="pri rounded-full px-2">${esc(u.name[0])}</span> ${esc(u.name.split(' ')[0])}</button><div id="menu" class="card absolute left-0 top-12 w-44 p-2 hidden">${[['profile','حسابي'],['goal','تحدي القراءة'],['orders','طلباتي'],['wishlist','المفضلة'],['logout','تسجيل الخروج']].map(([a,t])=>`<button class="block w-full text-start p-2" data-act="${a}">${t}</button>`).join('')}</div>`:'<button class="btn pri" data-act="auth">تسجيل الدخول</button>'
+}
+function renderGoal(){
+const {target,read}=state.goal,p=Math.min(100,Math.round(read/target*100))
+$('#challenge').innerHTML=`<h3 class="font-bold">تحدي القراءة ${new Date().getFullYear()}</h3><div class="flex items-center gap-4 my-3"><div class="w-20 h-20 rounded-full grid place-items-center" style="background:conic-gradient(#059669 ${p}%,var(--line) 0)"><b class="card !rounded-full w-16 h-16 grid place-items-center">${p}%</b></div><p>قرأت ${read} من ${target}</p></div><div class="flex gap-2 items-center"><button class="btn" data-act="read" data-v="-1">−</button><button class="btn pri" data-act="read" data-v="1">+ كتاب</button><label class="text-sm">الهدف <input id="target" type="number" min="1" max="500" value="${target}" class="field !w-20"></label></div>`
+}
+function renderCart(){
+const items=Object.entries(state.cart).map(([k,q])=>{const [id,f]=k.split(':');return{k,q,f,b:books[id]}})
+const sub=items.reduce((s,i)=>s+price(i.b,i.f)*i.q,0),off=state.promo?Math.round(sub*.1):0
+const ship=items.some(i=>i.f!=='ebook')&&sub<600?50:0
+state.total=sub-off+ship
+$('#drawer').innerHTML=`<div class="flex justify-between"><h2 class="text-xl font-bold">سلة الكتب</h2><button class="btn" data-act="closeCart">✕</button></div><p class="mt-3">${sub>=600?'حصلت على شحن مجاني!':`أضف كتباً بقيمة ${money(600-sub)} للحصول على شحن مجاني!`}</p><progress class="w-full accent-emerald-600" max="600" value="${sub}"></progress>${items.map(i=>`<div class="flex justify-between items-center gap-2 py-3 border-b" style="border-color:var(--line)"><div><b>${i.b.title}</b><br><small>${formats[i.f][0]} ، ${money(price(i.b,i.f))}</small></div><div class="flex items-center gap-2"><button class="btn" data-act="qty" data-k="${i.k}" data-v="-1">−</button>${i.q}<button class="btn" data-act="qty" data-k="${i.k}" data-v="1">+</button></div></div>`).join('')||'<p class="py-8">سلتك فارغة. اختر كتاباً من الرفوف.</p>'}<form id="promo" class="flex gap-2 my-3"><input name="code" class="field" placeholder="كود الخصم" value="${state.promo?'MEDAD10':''}"><button class="btn">طبّق</button></form><p>المجموع: ${money(sub)}<br>الخصم: ${money(off)}<br>الشحن: ${money(ship)}</p><p class="text-xl font-bold my-2">الإجمالي: ${money(items.length?state.total:0)}</p>${items.length?'<button class="btn pri w-full" data-act="checkout">إتمام الطلب</button>':''}`
+}
+function add(id,f,n=1){
+const k=id+':'+f,b=books[id]
+const used=Object.entries(state.cart).reduce((s,[key,q])=>key.startsWith(id+':')&&!key.endsWith('ebook')?s+q:s,0)
+if(n>0&&f!=='ebook'&&used+n>b.stock){toast('لا توجد نسخ إضافية من '+b.title);return false}
+state.cart[k]=(state.cart[k]||0)+n
+if(state.cart[k]<1)delete state.cart[k]
+store.set('cart',state.cart);renderHeader();renderCart()
+return true
+}
+const bundleMates=b=>books.filter(x=>x.id!==b.id&&x.stock).sort((x,y)=>(y.genre===b.genre)-(x.genre===b.genre)||y.sales-x.sales).slice(0,2)
+const bundleKey=ids=>ids.join('-')
+function showBook(id){
+const b=books[id],f=state.format,d=dist(b),n=d.reduce((a,v)=>a+v),mates=bundleMates(b),set=[b,...mates]
+state.book=id
+const full=set.reduce((s,x)=>s+x.price,0)
+const samples=[['قارئ تجريبي',5,'أسلوب ممتع شدّني من الصفحة الأولى.'],['قارئة تجريبية',4,'كتاب يستحق القراءة والنقاش.']]
+open(`<div class="flex flex-col sm:flex-row gap-6 mt-12"><div class="w-40 mx-auto shrink-0">${cover(b)}</div><div class="space-y-3"><h2 class="text-2xl font-bold">${b.title}</h2><p>${b.author}</p><p>${b.about}</p><p class="text-sm">${200+id*34} صفحة ، الناشر: دار مِداد (بيانات تجريبية) ، ISBN: DEMO-${1000+id}</p><div class="flex flex-wrap gap-1">${Object.entries(formats).map(([k,v])=>`<button class="btn ${k===f?'on':''}" data-act="format" data-f="${k}">${v[0]}</button>`).join('')}</div><p class="text-2xl font-bold">${money(price(b,f))}</p>${addBtn(b,f)} ${heart(b)}</div></div>
+${b.stock?`<div class="card p-4 my-5"><h3 class="font-bold">يُشترى معه غالباً</h3><p>${set.map(x=>x.title).join(' + ')}</p><p><s>${money(full)}</s> <b>${money(set.reduce((s,x)=>s+Math.round(x.price*.9),0))}</b></p><button class="btn pri" data-act="bundle">أضف المجموعة للسلة</button></div>`:''}
+<h3 class="font-bold mt-4">آراء القراء: ${score(b).toFixed(1)} من 5 (${n})</h3>${[5,4,3,2,1].map(s=>`<div class="flex gap-2 items-center text-sm">${s}★<progress class="flex-1 accent-amber-500" max="${n}" value="${d[s]}"></progress>${d[s]}</div>`).join('')}${[...(state.reviews[id]||[]).map(r=>[r.name,r.stars,r.text]),...samples].map(([name,s,t])=>`<p class="py-2"><b>${esc(name)}</b> <span class="text-amber-500">${'★'.repeat(s)}</span><br>${esc(t)}</p>`).join('')}
+<form id="review" class="space-y-2"><input name="name" required class="field" placeholder="اسمك" value="${esc(state.user?.name||'')}"><select name="stars" class="field">${[5,4,3,2,1].map(s=>`<option value="${s}">${s} نجوم</option>`).join('')}</select><textarea name="text" required class="field" placeholder="رأيك في الكتاب"></textarea><button class="btn pri">انشر رأيك</button></form>`)
+}
+const google='<svg width="18" height="18" viewBox="0 0 48 48" class="inline"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h13c-.6 3-2.3 5.5-4.8 7.2l7.700 6c4.500-4.200 7.100-10.400 7.100-17.600z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.100.8-4.600l-8-6.200C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.400-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.9l-8 6.200C6.5 42.600 14.6 48 24 48z"/></svg>'
+const showAuth=()=>open(`<div class="flex gap-2 mb-4">${[[false,'تسجيل الدخول'],[true,'إنشاء حساب']].map(([v,t])=>`<button class="btn ${state.signup===v?'on':''}" data-act="tab" data-v="${v?1:''}">${t}</button>`).join('')}</div><p class="text-sm mb-2">دخول تجريبي: لا تستخدم كلمة مرورك الحقيقية.</p><form id="auth" class="space-y-3">${state.signup?'<input name="name" required class="field" placeholder="الاسم">':''}<input name="email" type="email" required class="field" placeholder="البريد الإلكتروني"><div class="flex gap-2"><input id="pass" type="password" required minlength="6" class="field" placeholder="كلمة المرور"><button type="button" class="btn" data-act="eye">إظهار</button></div><button class="btn pri w-full">${state.signup?'إنشاء حساب':'دخول'}</button></form><button class="btn w-full mt-3" data-act="google">${google} المتابعة باستخدام Google</button>`)
+const login=u=>{state.user=u;store.set('user',u);renderHeader();$('#modal').close();toast('أهلاً '+u.name)}
+function showReader(tone=0){
+const tones=[['#fff','#111'],['#F5E9D0','#3B2F1E'],['#0B1120','#D6DEEB']]
+open(`<div class="flex flex-wrap gap-2 mb-4"><button class="btn" data-act="size" data-v="2">A+</button><button class="btn" data-act="size" data-v="-2">A-</button>${['أبيض','ورقي دافئ','ليلي'].map((t,i)=>`<button class="btn" data-act="tone" data-v="${i}">${t}</button>`).join('')}</div><article id="page" class="rounded-2xl p-6 space-y-4 leading-loose" style="background:${tones[tone][0]};color:${tones[tone][1]};font-size:${state.size}px"><small>نص تجريبي أصلي من إعداد مِداد، وليس من الرواية.</small><p>لم يكن الباب مغلقاً، لكنه ظل واقفاً أمامه طويلاً، كأن العبور يحتاج إلى إذن من ذاكرته.</p><p>في الداخل رائحة ورق قديم، ومصباح واحد يرسم دائرة صفراء على مكتب لم يجلس إليه أحد منذ سنوات.</p><p>فتح الدفتر، فوجد الصفحة الأولى تحمل اسمه، وتحتها سطر واحد: هنا تبدأ الحكاية.</p></article>`)
+}
+function showOrders(){
+open(`<h2 class="text-xl font-bold mt-12">طلباتي</h2><p class="text-sm">التتبع تجريبي ويتقدم مع الوقت.</p>${state.orders.map(o=>{const step=Math.min(3,Math.floor((Date.now()-o.time)/60000));return`<div class="card p-4 my-3"><b>طلب #${String(o.time).slice(-6)} ، ${money(o.total)}</b><p>${esc(o.items)}<br>${esc(o.address)} ، ${esc(o.pay)}</p><ol class="grid grid-cols-4 gap-1 mt-3 text-xs">${['تم الاستلام','قيد التجهيز','في الطريق','تم التسليم'].map((t,i)=>`<li class="border-t-4 pt-2 ${i<=step?'border-emerald-600 font-bold':'border-slate-300 opacity-50'}">${t}</li>`).join('')}</ol></div>`}).join('')||'<p>لا توجد طلبات بعد.</p>'}`)
+}
+const actions={
+theme(){store.set('dark',document.documentElement.classList.toggle('dark'))},
+close(){$('#modal').close()},
+closeCart(){$('#drawer').close()},
+cart(){renderCart();$('#drawer').showModal()},
+genre(e){state.genre=e.v;renderGrid()},
+top(){state.top=!state.top;renderGrid()},
+add(e){if(add(+e.id,e.f))toast('أُضيف إلى السلة')},
+qty(e){const [id,f]=e.k.split(':');add(+id,f,+e.v)},
+wish(e){const id=+e.id;state.wish=state.wish.includes(id)?state.wish.filter(x=>x!==id):[...state.wish,id];store.set('wish',state.wish);renderHeader();renderGrid();if($('#modal').open)$('#body [data-act=wish][data-id="'+id+'"]')?.replaceChildren(state.wish.includes(id)?'♥':'♡')},
+wishlist(){open(`<h2 class="text-xl font-bold mt-12">المفضلة</h2>${state.wish.map(i=>`<p class="py-2"><button data-act="book" data-id="${i}">${books[i].title}، ${money(books[i].price)}</button></p>`).join('')||'<p>أضف كتباً بالضغط على رمز القلب.</p>'}`)},
+book(e){state.format='paper';showBook(+e.id)},
+format(e){state.format=e.f;showBook(state.book)},
+bundle(){const b=books[state.book],set=[b,...bundleMates(b)];const used=x=>Object.entries(state.cart).reduce((n,[k,q])=>k.startsWith(x.id+':')&&!k.endsWith('ebook')?n+q:n,0);if(set.some(x=>used(x)>=x.stock))return toast('أحد كتب المجموعة لا تتوفر منه نسخ إضافية');set.forEach(x=>add(x.id,'bundle'));toast('أُضيفت المجموعة للسلة')},
+auth(){state.signup=false;showAuth()},
+tab(e){state.signup=!!e.v;showAuth()},
+eye(){const p=$('#pass');p.type=p.type==='password'?'text':'password'},
+google(){login({name:'قارئ Google',email:'demo@example.com'})},
+menu(){$('#menu').classList.toggle('hidden')},
+profile(){open(`<h2 class="text-xl font-bold mt-12">حسابي</h2><p>${esc(state.user.name)}<br>${esc(state.user.email)}</p>`)},
+goal(){$('#challenge').scrollIntoView({behavior:'smooth',block:'center'})},
+logout(){state.user=null;store.set('user',null);renderHeader();toast('تم تسجيل الخروج')},
+orders:showOrders,
+read(e){state.goal.read=Math.max(0,state.goal.read+ +e.v);store.set('goal',state.goal);renderGoal()},
+excerpt(){showReader()},
+tone(e){showReader(+e.v)},
+size(e){state.size=Math.min(30,Math.max(14,state.size+ +e.v));$('#page').style.fontSize=state.size+'px'},
+checkout(){$('#drawer').close();open('<h2 class="text-xl font-bold mt-12 mb-3">إتمام الطلب</h2><form id="order" class="space-y-3"><input name="name" required class="field" placeholder="اسم المستلم"><input name="phone" required pattern="01[0125][0-9]{8}" class="field" placeholder="رقم الموبايل (11 رقماً)"><textarea name="address" required class="field" placeholder="العنوان بالتفصيل"></textarea><select name="pay" class="field"><option>الدفع عند الاستلام</option><option>بطاقة ائتمان</option></select><p class="text-sm">طلب تجريبي: لا نطلب بيانات البطاقة ولا يُخصم أي مبلغ.</p><button class="btn pri w-full">تأكيد الطلب</button></form>')}
+}
+formats.bundle=['ضمن مجموعة (ورقي)',.9]
+Object.defineProperty(formats,'bundle',{enumerable:false})
+const forms={
+auth(d){login({name:d.name?.trim()||d.email.split('@')[0],email:d.email})},
+review(d){if(!d.name.trim()||!d.text.trim())return toast('اكتب اسمك ورأيك');(state.reviews[state.book]??=[]).unshift({name:d.name,stars:+d.stars,text:d.text});store.set('reviews',state.reviews);showBook(state.book);renderGrid();toast('نُشر رأيك')},
+promo(d){state.promo=d.code.trim().toUpperCase()==='MEDAD10';renderCart();toast(state.promo?'تم تطبيق خصم 10%':'الكود غير صحيح')},
+order(d){renderCart();state.orders.unshift({time:Date.now(),total:state.total,address:d.name+'، '+d.phone+'، '+d.address,pay:d.pay,items:Object.entries(state.cart).map(([k,q])=>books[k.split(':')[0]].title+' × '+q).join('، ')});store.set('orders',state.orders);state.cart={};state.promo=false;store.set('cart',{});renderHeader();showOrders();toast('تم تأكيد طلبك')},
+news(d){const ok=/^\S+@\S+\.\S+$/.test(d.email);$('#newsMsg').textContent=ok?'تم تسجيل اشتراكك (تجريبي).':'اكتب بريداً إلكترونياً صحيحاً.'}
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t)actions[t.dataset.act](t.dataset);if(!e.target.closest('#account'))$('#menu')?.classList.add('hidden');if(!e.target.closest('#search'))$('#suggest').classList.add('hidden')})
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.tilt'))actions.book(e.target.dataset)})
+document.addEventListener('submit',e=>{e.preventDefault();forms[e.target.id](Object.fromEntries(new FormData(e.target)))})
+document.addEventListener('change',e=>{if(e.target.id==='sort')renderGrid();if(e.target.id==='target'){state.goal.target=Math.min(500,Math.max(1,Math.floor(+e.target.value)||24));store.set('goal',state.goal);renderGoal()}})
+$('#search').addEventListener('input',e=>{const q=e.target.value.trim(),r=q?books.filter(b=>(b.title+b.author+b.genre).includes(q)).slice(0,5):[];$('#suggest').innerHTML=r.map(b=>`<button class="block w-full text-start p-2" data-act="book" data-id="${b.id}">${b.title} <small>(${b.author}، ${b.genre})</small></button>`).join('')||'<p class="p-2">لا توجد نتائج</p>';$('#suggest').classList.toggle('hidden',!q)})
+const star=books[7]
+$('#hero').innerHTML=`<div class="w-48 shrink-0 tilt" data-act="book" data-id="7">${cover(star)}</div><div class="space-y-4"><p class="text-amber-500 font-semibold">كتاب الشهر</p><h1 class="text-4xl font-bold leading-snug">${star.title}</h1><p>${star.about}</p><p class="text-2xl font-bold">${money(star.price)}</p><div class="flex flex-wrap gap-2">${addBtn(star)}<button class="btn" data-act="excerpt">اقرأ مقتطفاً</button></div></div>`
+if(store.get('dark',false))document.documentElement.classList.add('dark')
+renderHeader();renderGoal();renderGrid();renderCart()
+</script>
+</body>
+</html>
