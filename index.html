@@ -6,8 +6,8 @@
 <title>مِداد | حيث تبدأ الحكاية</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
+#account{display:none}
 [hidden]{display:none!important}
 :root{--bg:#F8FAFC;--card:#fff;--ink:#0F172A;--line:#0000000d}
 .dark{--bg:#090D16;--card:#121928;--ink:#E8EEF7;--line:#ffffff1a;color-scheme:dark}
@@ -140,7 +140,7 @@ const samples=[['قارئ تجريبي',5,'أسلوب ممتع شدّني من �
 page(`<div class="flex flex-col sm:flex-row gap-6 mt-12"><div class="w-40 mx-auto shrink-0">${cover(b)}</div><div class="space-y-3"><h2 class="text-2xl font-bold">${b.title}</h2><p>${b.author}</p><p>${b.about}</p><p class="text-sm">${200+id*34} صفحة ، الناشر: دار مِداد (بيانات تجريبية) ، ISBN: DEMO-${1000+id}</p><div class="flex flex-wrap gap-1">${Object.entries(formats).map(([k,v])=>`<button class="btn ${k===f?'on':''}" data-act="format" data-f="${k}">${v[0]}</button>`).join('')}</div><p class="text-2xl font-bold">${money(price(b,f))}</p>${addBtn(b,f)} ${heart(b)} <button class="btn" data-act="excerpt">مقتطف تجريبي</button></div></div>
 ${b.stock?`<div class="card p-4 my-5"><h3 class="font-bold">يُشترى معه غالباً</h3><p>${set.map(x=>x.title).join(' + ')}</p><p><s>${money(full)}</s> <b>${money(set.reduce((s,x)=>s+Math.round(x.price*.9),0))}</b></p><button class="btn pri" data-act="bundle">أضف المجموعة للسلة</button></div>`:''}
 <h3 class="font-bold mt-4">آراء القراء: ${score(b).toFixed(1)} من 5 (${n})</h3>${[5,4,3,2,1].map(s=>`<div class="flex gap-2 items-center text-sm">${s}★<progress class="flex-1 accent-amber-500" max="${n}" value="${d[s]}"></progress>${d[s]}</div>`).join('')}${[...(state.reviews[id]||[]).map(r=>[r.name,r.stars,r.text]),...samples].map(([name,s,t])=>`<p class="py-2"><b>${esc(name)}</b> <span class="text-amber-500">${'★'.repeat(s)}</span><br>${esc(t)}</p>`).join('')}
-<form id="review" class="space-y-2"><input name="name" required class="field" placeholder="اسمك" value="${esc(state.user?.name||'')}"><select name="stars" class="field">${[5,4,3,2,1].map(s=>`<option value="${s}">${s} نجوم</option>`).join('')}</select><textarea name="text" required class="field" placeholder="رأيك في الكتاب"></textarea><button class="btn pri">انشر رأيك</button></form>`)
+<form id="review" class="space-y-2"><input name="name" required class="field" placeholder="اسمك" value=""><select name="stars" class="field">${[5,4,3,2,1].map(s=>`<option value="${s}">${s} نجوم</option>`).join('')}</select><textarea name="text" required class="field" placeholder="رأيك في الكتاب"></textarea><button class="btn pri">انشر رأيك</button></form>`)
 }
 const google='<svg width="18" height="18" viewBox="0 0 48 48" class="inline"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h13c-.6 3-2.3 5.5-4.8 7.2l7.700 6c4.500-4.200 7.100-10.400 7.100-17.600z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.100.8-4.600l-8-6.200C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.400-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.9l-8 6.200C6.5 42.600 14.6 48 24 48z"/></svg>'
 const showAuth=()=>open(`<div class="flex gap-2 mb-4">${[[false,'تسجيل الدخول'],[true,'إنشاء حساب']].map(([v,t])=>`<button class="btn ${state.signup===v?'on':''}" data-act="tab" data-v="${v?1:''}">${t}</button>`).join('')}</div><p class="text-sm mb-2">دخول تجريبي: لا تستخدم كلمة مرورك الحقيقية.</p><form id="auth" class="space-y-3">${state.signup?'<input name="name" required class="field" placeholder="الاسم">':''}<input name="email" type="email" required class="field" placeholder="البريد الإلكتروني"><div class="flex gap-2"><input id="pass" type="password" required minlength="6" class="field" placeholder="كلمة المرور"><button type="button" class="btn" data-act="eye">إظهار</button></div><button class="btn pri w-full">${state.signup?'إنشاء حساب':'دخول'}</button></form><button class="btn w-full mt-3" data-act="google">${google} المتابعة باستخدام Google</button>`)
@@ -195,9 +195,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.t
 document.addEventListener('submit',e=>{e.preventDefault();forms[e.target.id](Object.fromEntries(new FormData(e.target)))})
 document.addEventListener('change',e=>{if(e.target.id==='sort')renderGrid();if(e.target.id==='target'){state.goal.target=Math.min(500,Math.max(1,Math.floor(+e.target.value)||24));store.set('goal',state.goal);renderGoal()}})
 $('#search').addEventListener('input',e=>{const q=e.target.value.trim(),r=q?books.filter(b=>(b.title+b.author+b.genre).includes(q)).slice(0,5):[];$('#suggest').innerHTML=r.map(b=>`<button class="block w-full text-start p-2" data-act="book" data-id="${b.id}">${b.title} <small>(${b.author}، ${b.genre})</small></button>`).join('')||'<p class="p-2">لا توجد نتائج</p>';$('#suggest').classList.toggle('hidden',!q)})
-const SUPABASE_URL='https://tpmyecmzpiojivfdkykm.supabase.co'
-const SUPABASE_KEY='sb_publishable_QwZxsnXkm_iKrT6fd_rFqg_3IU2NIen'
-const db=SUPABASE_URL&&SUPABASE_KEY&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null
+const SUPABASE_URL=''
+const SUPABASE_KEY=''
+const db=null
 const isbns={0:'9789776382398',1:'9789770933077',3:'9789953892573',6:'9789770932278',7:'9789770907375'}
 function nextCover(img,id){if(!img.dataset.tried&&isbns[id]){img.dataset.tried=1;img.src='https://covers.openlibrary.org/b/isbn/'+isbns[id]+'-L.jpg?default=false'}else img.remove()}
 state.log=store.get('log',{})
@@ -221,7 +221,7 @@ verify:()=>box(`<h2 class="text-2xl font-bold">تأكيد البريد</h2><p>${
 function account(){
 if(!state.user)return authPages.login()
 const points=Math.floor(state.orders.reduce((s,o)=>s+o.total,0)/10)
-return box(`<h2 class="text-2xl font-bold">${esc(state.user.name)}</h2><p>${esc(state.user.email)} ، نقاطك: ${points}</p><form id="addr" class="space-y-2"><textarea name="address" class="field" placeholder="عنوان الشحن">${esc(state.address)}</textarea><button class="btn">احفظ العنوان</button></form><button class="btn" data-act="logout">تسجيل الخروج</button>`)+title('طلباتي')+(state.orders.map(o=>{const step=Math.min(3,Math.floor((Date.now()-o.time)/60000));return`<div class="card p-4 my-2"><b>${money(o.total)}</b> ، ${new Date(o.time).toLocaleDateString('ar-EG')}<p>${esc(o.items)}</p><p class="text-emerald-600">${['تم الاستلام','قيد التجهيز','في الطريق','تم التسليم'][step]} (تتبع تجريبي)</p></div>`}).join('')||'<p>لا توجد طلبات بعد.</p>')+title('المفضلة')+tiles(books.filter(b=>state.wish.includes(b.id)))+title('سجل قراءتي')+(Object.entries(state.log).map(([id,l])=>`<p>${books[id].title}: ${l.status} (${l.percent}%)</p>`).join('')||'<p>أضف حالة القراءة من صفحة أي كتاب.</p>')
+return box(`<h2 class="text-2xl font-bold">${esc(state.user.name)}</h2><p>نقاطك: ${points}</p><form id="addr" class="space-y-2"><textarea name="address" class="field" placeholder="عنوان الشحن">${esc(state.address)}</textarea><button class="btn">احفظ العنوان</button></form>`)+title('طلباتي')+(state.orders.map(o=>{const step=Math.min(3,Math.floor((Date.now()-o.time)/60000));return`<div class="card p-4 my-2"><b>${money(o.total)}</b> ، ${new Date(o.time).toLocaleDateString('ar-EG')}<p>${esc(o.items)}</p><p class="text-emerald-600">${['تم الاستلام','قيد التجهيز','في الطريق','تم التسليم'][step]} (تتبع تجريبي)</p></div>`}).join('')||'<p>لا توجد طلبات بعد.</p>')+title('المفضلة')+tiles(books.filter(b=>state.wish.includes(b.id)))+title('سجل قراءتي')+(Object.entries(state.log).map(([id,l])=>`<p>${books[id].title}: ${l.status} (${l.percent}%)</p>`).join('')||'<p>أضف حالة القراءة من صفحة أي كتاب.</p>')
 }
 function route(){
 const [p='',id]=location.hash.slice(1).split('/'),v=$('#view'),home=!p||p==='home'
@@ -247,13 +247,16 @@ renderHeader();renderGoal();renderGrid()
 }
 const cloudSet=store.set
 const syncOn=()=>{store.set=cloudSet}
+const fail=(m,e)=>{toast(m);let x=$('#authError');if(!x){$('#view').insertAdjacentHTML('beforeend','<p id="authError" role="alert" class="max-w-md mx-auto my-3 text-center text-rose-600 font-semibold" dir="auto"></p>');x=$('#authError')}x.textContent=m+(e?' ['+(e.code||e.status||e.name)+': '+e.message+']':'')}
+addEventListener('unhandledrejection',e=>fail('حدث خطأ',e.reason||{}))
+addEventListener('error',e=>e.error&&fail('حدث خطأ',e.error))
 Object.assign(forms,{
-async signup(d){if(!db){state.pending={...d,password:'',code:String(Math.floor(100000+Math.random()*900000))};return go('verify')}const {data,error}=await db.auth.signUp({email:d.email,password:d.password,options:{data:{name:d.name}}});if(error){if(error.code==='user_already_exists'){toast('الإيميل ده متسجل قبل كده، سجّل دخول');return go('login')}return toast(error.message)}if(data.session){await setUser(data.session.user);return go('account')}state.pending={email:d.email};go('verify')},
+async signup(d){if(!db){state.pending={...d,password:'',code:String(Math.floor(100000+Math.random()*900000))};return go('verify')}const {data,error}=await db.auth.signUp({email:d.email,password:d.password,options:{data:{name:d.name}}});if(error){if(error.code==='user_already_exists'){toast('الإيميل ده متسجل قبل كده، سجّل دخول');return go('login')}return fail('تعذّر إنشاء الحساب',error)}if(data.session){await setUser(data.session.user);return go('account')}state.pending={email:d.email};go('verify')},
 async verify(d){if(!state.pending)return go('register');if(!db){if(d.token!==state.pending.code)return toast('الرمز غير صحيح');localSet('account',{name:state.pending.name,email:state.pending.email});login(store.get('account'));return go('account')}const {data,error}=await db.auth.verifyOtp({email:state.pending.email,token:d.token.trim(),type:'signup'});if(error)return toast('الرمز غير صحيح أو انتهت صلاحيته');await setUser(data.user);go('account')},
-async signin(d){if(!db){const a=store.get('account');if(a?.email!==d.email)return toast('أنشئ حساباً أولاً');login(a);return go('account')}const {data,error}=await db.auth.signInWithPassword(d);if(error)return toast(error.code==='invalid_credentials'?'الإيميل أو كلمة المرور غير صحيحة':error.code==='email_not_confirmed'?'هذا الحساب لم يتم تأكيده بعد. احذفه من Supabase وأنشئه من جديد':error.message);await setUser(data.user);go('account')},
+async signin(d){if(!db){const a=store.get('account');if(a?.email!==d.email)return toast('أنشئ حساباً أولاً');login(a);return go('account')}const {data,error}=await db.auth.signInWithPassword(d);if(error)return fail(error.code==='invalid_credentials'?'الإيميل أو كلمة المرور غير صحيحة':error.code==='email_not_confirmed'?'هذا الحساب لم يتم تأكيده بعد. احذفه من Supabase وأنشئه من جديد':'تعذّر الدخول',error);await setUser(data.user);go('account')},
 addr(d){state.address=d.address;store.set('address',d.address);toast('تم حفظ العنوان')},
 track(d){state.log[state.book]={status:d.status,percent:Math.min(100,Math.max(0,+d.percent||0))};store.set('log',state.log);toast('تم تحديث سجل القراءة')},
-async review(d){if(!state.user){toast('سجّل الدخول لكتابة رأيك');return go('login')}if(!d.text.trim())return toast('اكتب رأيك');const review={name:state.user.name,stars:+d.stars,text:d.text};if(db){const {error}=await db.from('reviews').insert({...review,book_id:state.book,user_id:state.user.id});if(error)return toast('تعذّر نشر الرأي')}(state.reviews[state.book]??=[]).unshift(review);localSet('reviews',state.reviews);showBook(state.book);renderGrid();toast('نُشر رأيك')}
+async review(d){if(!state.user){toast('سجّل الدخول لكتابة رأيك');return go('login')}if(!d.name.trim()||!d.text.trim())return toast('اكتب اسمك ورأيك');const review={name:d.name,stars:+d.stars,text:d.text};if(db){const {error}=await db.from('reviews').insert({...review,book_id:state.book,user_id:state.user.id});if(error)return toast('تعذّر نشر الرأي')}(state.reviews[state.book]??=[]).unshift(review);localSet('reviews',state.reviews);showBook(state.book);renderGrid();toast('نُشر رأيك')}
 })
 const localOrder=forms.order
 forms.order=async d=>{localOrder(d);if(db){const {error}=await db.from('orders').insert({user_id:state.user.id,data:state.orders[0]});if(error)toast('لم يُحفظ الطلب في قاعدة البيانات')}}
@@ -274,6 +277,7 @@ addEventListener('hashchange',()=>route())
 if(db){db.from('reviews').select('book_id,name,stars,text').order('created_at',{ascending:false}).then(({data})=>{if(!data)return;state.reviews={};data.forEach(x=>(state.reviews[x.book_id]??=[]).push(x));renderGrid();route()});db.auth.getSession().then(async({data})=>{if(data.session)await setUser(data.session.user);else{state.user=null;renderHeader()}ready=true;route()})}
 if(store.get('dark',false))document.documentElement.classList.add('dark')
 let ready=!db,googleOn=false
+state.user={name:'زائر',email:''}
 const genres=[...new Set(books.map(b=>b.genre))]
 const publishers={'عصير الكتب':[0],'دار الشروق':[1,6,7],'دار الآداب':[3]}
 const inner=route
