@@ -87,6 +87,9 @@ const books=[
 ['عزازيل','يوسف زيدان','تاريخ',190,230,4.5,4,78,'مذكرات راهب في القرن الخامس تمزقه الأسئلة.'],
 ['فن اللامبالاة','مارك مانسون','علم نفس',165,210,4.1,11,97,'دعوة صريحة لاختيار ما يستحق اهتمامك فعلاً.']
 ].map(([title,author,genre,price,old,rating,stock,sales,about],id)=>({id,title,author,genre,price,old,rating,stock,sales,about}))
+'الجلاد تحت جلدي|عماد رشاد عثمان|علم نفس|311|365;قضية السنوات السبع (تحقيقات نوح الألفي 6)|ميرنا المهدي|روايات|225|300;رياح هجر (بساتين عربستان 3)|أسامة المسلم|روايات|400|500;سنة أولى أمومة|أمل غالي|متنوعة|209|245;لا تكذب أبدا|فريدا ماكفادن|روايات|300|400;الخطة السرية لإنقاذ البشرية|أحمد خيري العمري|متنوعة|251|295;طبائع الاستبداد ومصارع الاستعباد|عبد الرحمن الكواكبي|متنوعة|83|110;كويكول (مملكة البلاغة 4)|حنان لاشين|روايات|277|325;أمانوس (مملكة البلاغة 3)|حنان لاشين|روايات|255|300;الساحرة الهجينة (بساتين عربستان 5)|أسامة المسلم|روايات|400|500;ماذا لو؟|راندال مونرو|متنوعة|675|900;عصبة الشياطين (بساتين عربستان 2)|أسامة المسلم|روايات|400|500;خرافة العادي|جابور ماتيه|علم نفس|421|495;عزيزتي الحياة|رايتشل كلارك|متنوعة|195|300;طوق الحمامة|علي بن حزم الأندلسي|متنوعة|172|245;غريب في المنزل|شاري لابينا|روايات|285|335;أرق|سارا بينبرو|روايات|234|275;ماجدولين|مصطفى لطفي المنفلوطي|روايات|192|225;الزمهرير|أحمد آل حمدان|روايات|540|600'.split(';').forEach((row,i)=>{const [title,author,genre,price,old]=row.split('|');books.push({id:books.length,title,author,genre,price:+price,old:+old,rating:[4.6,4.4,4.5,4.3][i%4],stock:10,sales:74-i,about:'من الكتب الأكثر مبيعاً في عصير الكتب وقت إضافته.',checked:true})})
+;'1984|جورج أورويل|روايات|192|225;عبقريات العقاد (مجلد 7 عبقريات)|عباس محمود العقاد|تاريخ|630|900;أوراق الورد|مصطفى صادق الرافعي|متنوعة|160|200;من وراء حجاب|منى سلامة|روايات|128|150;عش الشيطان|سنية زايد|رعب وتشويق|141|165;أسفار الشياطين|سامح شوقي|رعب وتشويق|90|150;لأنها استثناء|داليا سيد|متنوعة|68|85;لن ينساها|داليا سيد|متنوعة|88|110;برطمان نوتيلا|محمود زكي|متنوعة|105|140;سايكو|عمرو المنوفي|رعب وتشويق|120|160;كتالوج سي السيد|إيهاب معوض|متنوعة|111|130;باب اللعنات|محمد عصمت|رعب وتشويق|105|140;الجراد الأصفر|إسلام وهيب|روايات|113|150;سايكو ج2|عمرو المنوفي|رعب وتشويق|105|140;نحن نعرف ما يخيفك|منى حارس|رعب وتشويق|105|140;أبحث عنك|عمرو المنوفي|روايات|105|140;نجع الموتى|حسين السيد|رعب وتشويق|135|180;التعويذة الخاطئة ج2|محمد عصمت|رعب وتشويق|90|120;عذراء شفشاون|أحمد جبريل|روايات|113|150;الجانب المظلم|محمد عصمت|رعب وتشويق|113|150;موسوعة الظلام|أحمد خالد توفيق|رعب وتشويق|120|150;ست أرواح تكفي للهو|دعاء إبراهيم|روايات|132|175;حدث بالفعل 3|محمد عصمت|رعب وتشويق|98|130;وسواس|أحمد ربيع|رعب وتشويق|87|115'.split(';').forEach((row,i)=>{const [title,author,genre,price,old]=row.split('|');books.push({id:books.length,title,author,genre,price:+price,old:+old,rating:[4.5,4.2,4.4,4.1][i%4],stock:10,sales:56-i,about:'من الكتب الأكثر مبيعاً هذا الشهر في عصير الكتب وقت إضافته.',checked:true})})
+;[0,3,6,7].forEach(i=>books[i].checked=true)
 const formats={paper:['غلاف ورقي',1],hard:['غلاف مقوى',1.5],ebook:['كتاب إلكتروني',.6]}
 const state={genre:'الكل',top:false,cart:store.get('cart',{}),wish:store.get('wish',[]),user:store.get('user',null),reviews:store.get('reviews',{}),orders:store.get('orders',[]),goal:store.get('goal',{target:24,read:0}),promo:false,format:'paper',book:0,size:20,signup:false}
 const price=(b,f)=>Math.round(b.price*formats[f][1])
@@ -101,8 +104,8 @@ const heart=b=>`<button class="btn" data-act="wish" data-id="${b.id}" aria-label
 function renderGrid(){
 const s=$('#sort').value
 const list=books.filter(b=>(state.genre==='الكل'||b.genre===state.genre)&&(!state.top||score(b)>=4)).sort((a,b)=>s==='low'?a.price-b.price:s==='high'?b.price-a.price:s==='rate'?score(b)-score(a):b.sales-a.sales)
-$('#chips').innerHTML=['الكل','روايات','تطوير الذات','خيال علمي','تاريخ','علم نفس'].map(g=>`<button class="btn ${g===state.genre?'on':''}" data-act="genre" data-v="${g}">${g}</button>`).join('')+`<button class="btn ${state.top?'on':''}" data-act="top">★ 4+ نجوم</button>`
-$('#grid').innerHTML=list.map(b=>`<article class="card p-3 flex flex-col gap-2"><div class="tilt" data-act="book" data-id="${b.id}" tabindex="0" role="button">${cover(b)}</div><button class="font-semibold text-start" data-act="book" data-id="${b.id}">${b.title}</button><small>${b.author}</small><small><span class="text-amber-500">★ ${score(b).toFixed(1)}</span> ، ${b.stock?b.stock<6?'بقي '+b.stock+' فقط':'متوفر':'غير متوفر'}</small><p><b>${money(b.price)}</b> <s class="text-xs opacity-60">${money(b.old)}</s> ${b.old>b.price?`<span class="text-xs bg-amber-400 text-black rounded-full px-2">خصم ${Math.round(100-b.price/b.old*100)}%</span>`:''}</p><div class="flex gap-1 mt-auto text-sm">${addBtn(b)}${heart(b)}</div></article>`).join('')||'<p>لا توجد كتب بهذه التصفية. جرّب تصنيفاً آخر.</p>'
+$('#chips').innerHTML=['الكل',...new Set(books.map(b=>b.genre))].map(g=>`<button class="btn ${g===state.genre?'on':''}" data-act="genre" data-v="${g}">${g}</button>`).join('')+`<button class="btn ${state.top?'on':''}" data-act="top">★ 4+ نجوم</button>`
+$('#grid').innerHTML=list.map(b=>`<article class="card p-3 flex flex-col gap-2"><div class="tilt" data-act="book" data-id="${b.id}" tabindex="0" role="button">${cover(b)}</div><button class="font-semibold text-start" data-act="book" data-id="${b.id}">${b.title}</button><small>${b.author}</small><small><span class="text-amber-500">★ ${score(b).toFixed(1)}</span> ، ${b.stock?b.stock<6?'بقي '+b.stock+' فقط':'متوفر':'غير متوفر'}</small><p><b>${money(b.price)}</b> <s class="text-xs opacity-60">${money(b.old)}</s> ${b.old>b.price?`<span class="text-xs bg-amber-400 text-black rounded-full px-2">خصم ${Math.round(100-b.price/b.old*100)}%</span>`:''}</p>${b.checked?'':'<small class="opacity-60">سعر تقديري</small>'}<div class="flex gap-1 mt-auto text-sm">${addBtn(b)}${heart(b)}</div></article>`).join('')||'<p>لا توجد كتب بهذه التصفية. جرّب تصنيفاً آخر.</p>'
 }
 function renderHeader(){
 $('#cartCount').textContent=Object.values(state.cart).reduce((a,n)=>a+n,0)
@@ -230,7 +233,7 @@ $('#top').hidden=p!=='account'
 $('#catalog').hidden=!(home||p==='books')
 v.innerHTML=''
 if(p==='book'&&books[id]){state.format='paper';showBook(+id)}
-else if(p==='authors')v.innerHTML=title('المؤلفون')+`<div class="flex flex-wrap gap-2">${books.map(b=>`<a class="btn" href="#author/${b.id}">${b.author}</a>`).join('')}</div>`
+else if(p==='authors')v.innerHTML=title('المؤلفون')+`<div class="flex flex-wrap gap-2">${books.filter((b,i)=>books.findIndex(x=>x.author===b.author)===i).map(b=>`<a class="btn" href="#author/${b.id}">${b.author}</a>`).join('')}</div>`
 else if(p==='author'&&books[id])v.innerHTML=title(books[id].author)+tiles(books.filter(b=>b.author===books[id].author))
 else if(p==='offers')v.innerHTML=title('العروض')+tiles(books.filter(b=>b.old>b.price))
 else if(p==='account')v.innerHTML=account()
@@ -311,10 +314,11 @@ const found=store.get('covers',{})
 for(const b of books){
 if(found[b.id])continue
 try{
-const q=encodeURIComponent
-let j=await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=intitle:${q(b.title)}+inauthor:${q(b.author)}&maxResults=5`)).json()
+const q=encodeURIComponent,name=b.title.replace(/\(.*\)/,'').trim()
+let j=await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=intitle:${q(name)}+inauthor:${q(b.author)}&maxResults=5`)).json()
 let url=j.items?.map(x=>x.volumeInfo.imageLinks?.thumbnail).find(Boolean)?.replace('http:','https:')
-if(!url){j=await (await fetch(`https://openlibrary.org/search.json?title=${q(b.title)}&limit=5`)).json();const c=j.docs?.find(x=>x.cover_i)?.cover_i;if(c)url=`https://covers.openlibrary.org/b/id/${c}-L.jpg`}
+if(!url){j=await (await fetch(`https://openlibrary.org/search.json?q=${q(name+' '+b.author)}&limit=5`)).json();const c=j.docs?.find(x=>x.cover_i)?.cover_i;if(c)url=`https://covers.openlibrary.org/b/id/${c}-L.jpg`}
+if(!url){j=await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q(name+' '+b.author)}&maxResults=5`)).json();url=j.items?.map(x=>x.volumeInfo.imageLinks?.thumbnail).find(Boolean)?.replace('http:','https:')}
 if(!url)continue
 found[b.id]=url
 localSet('covers',found)
