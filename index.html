@@ -8,6 +8,7 @@
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
+[hidden]{display:none!important}
 :root{--bg:#F8FAFC;--card:#fff;--ink:#0F172A;--line:#0000000d}
 .dark{--bg:#090D16;--card:#121928;--ink:#E8EEF7;--line:#ffffff1a;color-scheme:dark}
 body{font-family:'IBM Plex Sans Arabic',sans-serif;color:var(--ink);background:radial-gradient(50rem 30rem at 90% 0,#05966922,transparent),radial-gradient(40rem 30rem at 0 40%,#F59E0B14,transparent),var(--bg);min-height:100vh}
@@ -46,11 +47,7 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(6px)}
 </nav>
 </header>
 <main class="max-w-6xl mx-auto px-3 py-6 space-y-10">
-<section id="top" class="grid md:grid-cols-3 gap-4">
-<div id="hero" class="card md:col-span-2 md:row-span-2 p-6 flex flex-col sm:flex-row gap-8 items-center"></div>
-<div class="card p-6"><p class="text-4xl font-bold text-emerald-600">12</p><p>كتاباً مختاراً بين الرواية والمعرفة</p><p class="mt-3 text-amber-500 font-semibold">شحن مجاني من 600 ج.م</p></div>
-<div id="challenge" class="card p-6"></div>
-</section>
+
 <section id="catalog">
 <h2 class="text-3xl font-bold mb-4">رفوف مِداد</h2>
 <div id="chips" class="flex flex-wrap gap-2 mb-3"></div>
@@ -58,6 +55,7 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(6px)}
 <div id="grid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
 </section>
 <div id="view"></div>
+<section id="top" hidden class="max-w-md mx-auto"><div id="challenge" class="card p-6"></div></section>
 </main>
 <footer class="max-w-6xl mx-auto px-3 pb-8 space-y-6">
 <div class="rounded-3xl p-8 text-white bg-gradient-to-l from-emerald-700 to-emerald-500">
@@ -139,7 +137,7 @@ const b=books[id],f=state.format,d=dist(b),n=d.reduce((a,v)=>a+v),mates=bundleMa
 state.book=id
 const full=set.reduce((s,x)=>s+x.price,0)
 const samples=[['قارئ تجريبي',5,'أسلوب ممتع شدّني من الصفحة الأولى.'],['قارئة تجريبية',4,'كتاب يستحق القراءة والنقاش.']]
-page(`<div class="flex flex-col sm:flex-row gap-6 mt-12"><div class="w-40 mx-auto shrink-0">${cover(b)}</div><div class="space-y-3"><h2 class="text-2xl font-bold">${b.title}</h2><p>${b.author}</p><p>${b.about}</p><p class="text-sm">${200+id*34} صفحة ، الناشر: دار مِداد (بيانات تجريبية) ، ISBN: DEMO-${1000+id}</p><div class="flex flex-wrap gap-1">${Object.entries(formats).map(([k,v])=>`<button class="btn ${k===f?'on':''}" data-act="format" data-f="${k}">${v[0]}</button>`).join('')}</div><p class="text-2xl font-bold">${money(price(b,f))}</p>${addBtn(b,f)} ${heart(b)}</div></div>
+page(`<div class="flex flex-col sm:flex-row gap-6 mt-12"><div class="w-40 mx-auto shrink-0">${cover(b)}</div><div class="space-y-3"><h2 class="text-2xl font-bold">${b.title}</h2><p>${b.author}</p><p>${b.about}</p><p class="text-sm">${200+id*34} صفحة ، الناشر: دار مِداد (بيانات تجريبية) ، ISBN: DEMO-${1000+id}</p><div class="flex flex-wrap gap-1">${Object.entries(formats).map(([k,v])=>`<button class="btn ${k===f?'on':''}" data-act="format" data-f="${k}">${v[0]}</button>`).join('')}</div><p class="text-2xl font-bold">${money(price(b,f))}</p>${addBtn(b,f)} ${heart(b)} <button class="btn" data-act="excerpt">مقتطف تجريبي</button></div></div>
 ${b.stock?`<div class="card p-4 my-5"><h3 class="font-bold">يُشترى معه غالباً</h3><p>${set.map(x=>x.title).join(' + ')}</p><p><s>${money(full)}</s> <b>${money(set.reduce((s,x)=>s+Math.round(x.price*.9),0))}</b></p><button class="btn pri" data-act="bundle">أضف المجموعة للسلة</button></div>`:''}
 <h3 class="font-bold mt-4">آراء القراء: ${score(b).toFixed(1)} من 5 (${n})</h3>${[5,4,3,2,1].map(s=>`<div class="flex gap-2 items-center text-sm">${s}★<progress class="flex-1 accent-amber-500" max="${n}" value="${d[s]}"></progress>${d[s]}</div>`).join('')}${[...(state.reviews[id]||[]).map(r=>[r.name,r.stars,r.text]),...samples].map(([name,s,t])=>`<p class="py-2"><b>${esc(name)}</b> <span class="text-amber-500">${'★'.repeat(s)}</span><br>${esc(t)}</p>`).join('')}
 <form id="review" class="space-y-2"><input name="name" required class="field" placeholder="اسمك" value="${esc(state.user?.name||'')}"><select name="stars" class="field">${[5,4,3,2,1].map(s=>`<option value="${s}">${s} نجوم</option>`).join('')}</select><textarea name="text" required class="field" placeholder="رأيك في الكتاب"></textarea><button class="btn pri">انشر رأيك</button></form>`)
@@ -197,8 +195,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.t
 document.addEventListener('submit',e=>{e.preventDefault();forms[e.target.id](Object.fromEntries(new FormData(e.target)))})
 document.addEventListener('change',e=>{if(e.target.id==='sort')renderGrid();if(e.target.id==='target'){state.goal.target=Math.min(500,Math.max(1,Math.floor(+e.target.value)||24));store.set('goal',state.goal);renderGoal()}})
 $('#search').addEventListener('input',e=>{const q=e.target.value.trim(),r=q?books.filter(b=>(b.title+b.author+b.genre).includes(q)).slice(0,5):[];$('#suggest').innerHTML=r.map(b=>`<button class="block w-full text-start p-2" data-act="book" data-id="${b.id}">${b.title} <small>(${b.author}، ${b.genre})</small></button>`).join('')||'<p class="p-2">لا توجد نتائج</p>';$('#suggest').classList.toggle('hidden',!q)})
-const star=books[7]
-$('#hero').innerHTML=`<div class="w-48 shrink-0 tilt" data-act="book" data-id="7">${cover(star)}</div><div class="space-y-4"><p class="text-amber-500 font-semibold">كتاب الشهر</p><h1 class="text-4xl font-bold leading-snug">${star.title}</h1><p>${star.about}</p><p class="text-2xl font-bold">${money(star.price)}</p><div class="flex flex-wrap gap-2">${addBtn(star)}<button class="btn" data-act="excerpt">اقرأ مقتطفاً</button></div></div>`
 const SUPABASE_URL='https://tpmyecmzpiojivfdkykm.supabase.co'
 const SUPABASE_KEY='sb_publishable_QwZxsnXkm_iKrT6fd_rFqg_3IU2NIen'
 const db=SUPABASE_URL&&SUPABASE_KEY&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null
@@ -216,7 +212,7 @@ const logBox=id=>{const l=state.log[id]||{};return`<form id="track" class="card 
 function page(h){$('#view').innerHTML=`<div class="card p-6">${h}</div>${logBox(state.book)}`}
 const box=h=>`<div class="card p-6 max-w-md mx-auto space-y-3">${h}</div>`
 const demoNote=()=>db?'':'<p class="text-sm text-amber-500">وضع تجريبي: قاعدة البيانات غير مربوطة، والبيانات في هذا المتصفح فقط. لا تستخدم كلمة مرور حقيقية.</p>'
-const field=(n,t,p,x='')=>`<input name="${n}" type="${t}" required ${x} class="field" placeholder="${p}">`
+const field=(n,t,p,x='')=>`<input name="${n}" type="${t}" required ${x} class="field" placeholder="${p}">${t==='password'?'<button type="button" class="text-sm text-emerald-600" data-act="peek">إظهار / إخفاء كلمة المرور</button>':''}`
 const authPages={
 login:()=>box(`<h2 class="text-2xl font-bold">تسجيل الدخول</h2>${demoNote()}<form id="signin" class="space-y-3">${field('email','email','البريد الإلكتروني')}${field('password','password','كلمة المرور','minlength="8"')}<button class="btn pri w-full">دخول</button></form>${googleOn?`<button class="btn w-full" data-act="google">${google} المتابعة باستخدام Google</button>`:''}<a class="block text-emerald-600" href="#register">ليس لديك حساب؟ أنشئ حساباً</a>`),
 register:()=>box(`<h2 class="text-2xl font-bold">إنشاء حساب</h2>${demoNote()}<form id="signup" class="space-y-3">${field('name','text','الاسم')}${field('email','email','البريد الإلكتروني')}${field('password','password','كلمة المرور (8 أحرف على الأقل)','minlength="8"')}<button class="btn pri w-full">إنشاء الحساب</button></form><a class="block text-emerald-600" href="#login">لديك حساب؟ سجّل الدخول</a>`),
@@ -230,11 +226,10 @@ return box(`<h2 class="text-2xl font-bold">${esc(state.user.name)}</h2><p>${esc(
 function route(){
 const [p='',id]=location.hash.slice(1).split('/'),v=$('#view'),home=!p||p==='home'
 $('#modal').close()
-$('#top').hidden=!home
-$('#catalog').hidden=p!=='books'
+$('#top').hidden=p!=='account'
+$('#catalog').hidden=!(home||p==='books')
 v.innerHTML=''
-if(home)v.innerHTML=title('الأكثر مبيعاً')+tiles([...books].sort((a,b)=>b.sales-a.sales).slice(0,4))
-else if(p==='book'&&books[id]){state.format='paper';showBook(+id)}
+if(p==='book'&&books[id]){state.format='paper';showBook(+id)}
 else if(p==='authors')v.innerHTML=title('المؤلفون')+`<div class="flex flex-wrap gap-2">${books.map(b=>`<a class="btn" href="#author/${b.id}">${b.author}</a>`).join('')}</div>`
 else if(p==='author'&&books[id])v.innerHTML=title(books[id].author)+tiles(books.filter(b=>b.author===books[id].author))
 else if(p==='offers')v.innerHTML=title('العروض')+tiles(books.filter(b=>b.old>b.price))
@@ -271,7 +266,7 @@ auth(){go('login')},
 orders(){go('account')},
 profile(){go('account')},
 wishlist(){go('account')},
-goal(){go('home')},
+goal(){go('account')},
 async google(){const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}});if(error)toast(error.message)},
 async logout(){if(db){await db.auth.signOut();store.set=localSet;Object.assign(state,{wish:[],log:{},address:'',orders:[]});['wish','log','address','orders'].forEach(k=>localSet(k,state[k]))}state.user=null;localSet('user',null);renderHeader();renderGrid();go('home')}
 })
@@ -303,6 +298,7 @@ help:()=>title('المساعدة')+box('<p>الشحن مجاني للطلبات 
 }
 if(views[p])v.innerHTML=views[p]()
 }
+actions.peek=()=>{const i=$('#view [name=password]');i.type=i.type==='password'?'text':'password'}
 actions.set=e=>{let n=0;books.filter(b=>b.genre===genres[e.v]).forEach(b=>{if(add(b.id,'bundle'))n++});if(n)toast('أُضيف '+n+' من كتب المجموعة')}
 const localLogout=actions.logout
 actions.logout=async()=>{await localLogout();route()}
