@@ -6,6 +6,7 @@
 <title>مِداد | حيث تبدأ الحكاية</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{--bg:#F8FAFC;--card:#fff;--ink:#0F172A;--line:#0000000d}
 .dark{--bg:#090D16;--card:#121928;--ink:#E8EEF7;--line:#ffffff1a;color-scheme:dark}
@@ -17,6 +18,7 @@ body{font-family:'IBM Plex Sans Arabic',sans-serif;color:var(--ink);background:r
 .pri,.on{background:#059669;color:#fff}
 .field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:1rem;padding:.6rem 1rem}
 .cover{aspect-ratio:2/3;border-radius:.4rem 1rem 1rem .4rem;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:1rem;box-shadow:-14px 18px 30px #0004,inset -10px 0 12px #0003;transition:.5s cubic-bezier(.2,.8,.2,1)}
+.cover{position:relative;overflow:hidden}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tilt{perspective:900px;cursor:pointer}.tilt:hover .cover{transform:rotateY(14deg) translateY(-8px)}
 dialog{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:1.5rem;padding:1.25rem;width:min(46rem,94vw);max-height:90vh}
 dialog::backdrop{background:#0008;backdrop-filter:blur(6px)}
@@ -40,10 +42,11 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(6px)}
 <button class="btn" data-act="cart">السلة <span id="cartCount" class="pri rounded-full px-2 inline-block transition"></span></button>
 <div id="account" class="relative"></div>
 </div>
+<div class="flex gap-4 w-full order-last text-sm font-semibold overflow-x-auto"><a href="#home">الرئيسية</a><a href="#books">كل الكتب</a><a href="#authors">المؤلفون</a><a href="#offers">العروض</a><a href="#account">حسابي</a></div>
 </nav>
 </header>
 <main class="max-w-6xl mx-auto px-3 py-6 space-y-10">
-<section class="grid md:grid-cols-3 gap-4">
+<section id="top" class="grid md:grid-cols-3 gap-4">
 <div id="hero" class="card md:col-span-2 md:row-span-2 p-6 flex flex-col sm:flex-row gap-8 items-center"></div>
 <div class="card p-6"><p class="text-4xl font-bold text-emerald-600">12</p><p>كتاباً مختاراً بين الرواية والمعرفة</p><p class="mt-3 text-amber-500 font-semibold">شحن مجاني من 600 ج.م</p></div>
 <div id="challenge" class="card p-6"></div>
@@ -54,6 +57,7 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(6px)}
 <select id="sort" class="field !w-auto mb-6" aria-label="الترتيب"><option value="sales">الأكثر مبيعاً</option><option value="low">السعر: من الأقل للأعلى</option><option value="high">السعر: من الأعلى للأقل</option><option value="rate">الأعلى تقييماً</option></select>
 <div id="grid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
 </section>
+<div id="view"></div>
 </main>
 <footer class="max-w-6xl mx-auto px-3 pb-8 space-y-6">
 <div class="rounded-3xl p-8 text-white bg-gradient-to-l from-emerald-700 to-emerald-500">
@@ -61,7 +65,7 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(6px)}
 <form id="news" novalidate class="flex gap-2 max-w-md"><input type="email" name="email" class="field text-slate-900 !bg-white" placeholder="بريدك الإلكتروني"><button class="btn bg-slate-900">اشترك</button></form>
 <p id="newsMsg" class="mt-2" role="status"></p>
 </div>
-<div class="grid sm:grid-cols-3 gap-4 text-sm"><p><b>مِداد</b><br>حيث تبدأ الحكاية</p><p><b>المتجر</b><br><a href="#catalog">تصفّح الكتب</a></p><p><b>تنبيه</b><br>متجر تجريبي، ولا تُنفَّذ فيه طلبات أو مدفوعات حقيقية.</p></div>
+<div class="grid sm:grid-cols-3 gap-4 text-sm"><p><b>مِداد</b><br>حيث تبدأ الحكاية</p><p><b>المتجر</b><br><a href="#books">تصفّح الكتب</a></p><p><b>تنبيه</b><br>متجر تجريبي، ولا تُنفَّذ فيه طلبات أو مدفوعات حقيقية.</p></div>
 </footer>
 <dialog id="modal"><button class="btn float-left" data-act="close" aria-label="إغلاق">✕</button><div id="body"></div></dialog>
 <dialog id="drawer"></dialog>
@@ -72,14 +76,14 @@ const memory={}
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('medad_'+k))??memory[k]??d}catch{return memory[k]??d}},set(k,v){memory[k]=v;try{localStorage.setItem('medad_'+k,JSON.stringify(v))}catch{}}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const books=[
-['أرض زيكولا','عمرو عبد الحميد','خيال علمي',120,150,4.5,8,95,'رحلة شاب إلى أرض غريبة يصبح فيها الذكاء هو العملة.'],
+['أرض زيكولا','عمرو عبد الحميد','خيال علمي',270,300,4.5,8,95,'رحلة شاب إلى أرض غريبة يصبح فيها الذكاء هو العملة.'],
 ['يوتوبيا','أحمد خالد توفيق','خيال علمي',95,110,4.4,5,80,'مستقبل قاتم تفصل فيه الأسوار بين الأثرياء والمهمّشين.'],
 ['في قلبي أنثى عبرية','خولة حمدي','روايات',130,160,4.3,12,85,'حكاية عن الإيمان والهوية والحب في زمن الصراع.'],
-['قواعد العشق الأربعون','إليف شافاق','روايات',180,220,4.6,7,92,'حكايتان متوازيتان تتقاطعان حول جلال الدين الرومي وشمس التبريزي.'],
+['قواعد العشق الأربعون','إليف شافاق','روايات',450,450,4.6,7,92,'حكايتان متوازيتان تتقاطعان حول جلال الدين الرومي وشمس التبريزي.'],
 ['العادات الذرية','جيمس كلير','تطوير الذات',220,260,4.8,20,100,'كيف تصنع التغييرات الصغيرة المتراكمة نتائج كبيرة.'],
 ['مئة عام من العزلة','غابرييل غارسيا ماركيز','روايات',250,290,4.5,3,75,'ملحمة أجيال عائلة بوينديا في قرية ماكوندو.'],
-['الفيل الأزرق','أحمد مراد','علم نفس',160,190,4.4,9,88,'طبيب نفسي يواجه لغزاً يعيده إلى ماضيه.'],
-['ثلاثية غرناطة','رضوى عاشور','تاريخ',280,340,4.9,6,83,'أسرة أندلسية تقاوم النسيان بعد سقوط غرناطة.'],
+['الفيل الأزرق','أحمد مراد','علم نفس',145,170,4.4,9,88,'طبيب نفسي يواجه لغزاً يعيده إلى ماضيه.'],
+['ثلاثية غرناطة','رضوى عاشور','تاريخ',380,475,4.9,6,83,'أسرة أندلسية تقاوم النسيان بعد سقوط غرناطة.'],
 ['الأب الغني والأب الفقير','روبرت كيوساكي','تطوير الذات',175,200,4.2,15,90,'دروس في التفكير المالي من خلال نموذجين متناقضين.'],
 ['خوف','أسامة المسلم','روايات',140,170,3.9,0,70,'رحلة مشوّقة في عوالم الغموض والمجهول.'],
 ['عزازيل','يوسف زيدان','تاريخ',190,230,4.5,4,78,'مذكرات راهب في القرن الخامس تمزقه الأسئلة.'],
@@ -89,7 +93,7 @@ const formats={paper:['غلاف ورقي',1],hard:['غلاف مقوى',1.5],eboo
 const state={genre:'الكل',top:false,cart:store.get('cart',{}),wish:store.get('wish',[]),user:store.get('user',null),reviews:store.get('reviews',{}),orders:store.get('orders',[]),goal:store.get('goal',{target:24,read:0}),promo:false,format:'paper',book:0,size:20,signup:false}
 const price=(b,f)=>Math.round(b.price*formats[f][1])
 const money=n=>n.toLocaleString('en')+' ج.م'
-const cover=(b,c='')=>`<div class="cover ${c}" style="background:linear-gradient(145deg,hsl(${b.id*47+150} 55% 38%),hsl(${b.id*47+185} 60% 16%))"><small>${b.author}</small><b class="text-xl leading-relaxed">${b.title}</b><small>مِداد</small></div>`
+const cover=(b,c='')=>`<div class="cover ${c}" style="background:linear-gradient(145deg,hsl(${b.id*47+150} 55% 38%),hsl(${b.id*47+185} 60% 16%))"><small>${b.author}</small><b class="text-xl leading-relaxed">${b.title}</b><small>مِداد</small><img src="covers/${b.id}.jpg" alt="غلاف ${b.title}" onerror="nextCover(this,${b.id})"></div>`
 const dist=b=>{const d=[0,0,0,0,0,0],f=Math.floor(b.rating),h=Math.round((b.rating-f)*20);d[f]=20-h;if(h)d[f+1]=h;(state.reviews[b.id]||[]).forEach(r=>d[r.stars]++);return d}
 const score=b=>{const d=dist(b);return d.reduce((s,n,i)=>s+n*i,0)/d.reduce((a,n)=>a+n)}
 const toast=m=>{const t=$('#toast');t.textContent=m;if(t.hidePopover){t.hidePopover();t.showPopover()}clearTimeout(toast.id);toast.id=setTimeout(()=>t.hidePopover?.(),2500)}
@@ -100,7 +104,7 @@ function renderGrid(){
 const s=$('#sort').value
 const list=books.filter(b=>(state.genre==='الكل'||b.genre===state.genre)&&(!state.top||score(b)>=4)).sort((a,b)=>s==='low'?a.price-b.price:s==='high'?b.price-a.price:s==='rate'?score(b)-score(a):b.sales-a.sales)
 $('#chips').innerHTML=['الكل','روايات','تطوير الذات','خيال علمي','تاريخ','علم نفس'].map(g=>`<button class="btn ${g===state.genre?'on':''}" data-act="genre" data-v="${g}">${g}</button>`).join('')+`<button class="btn ${state.top?'on':''}" data-act="top">★ 4+ نجوم</button>`
-$('#grid').innerHTML=list.map(b=>`<article class="card p-3 flex flex-col gap-2"><div class="tilt" data-act="book" data-id="${b.id}" tabindex="0" role="button">${cover(b)}</div><button class="font-semibold text-start" data-act="book" data-id="${b.id}">${b.title}</button><small>${b.author}</small><small><span class="text-amber-500">★ ${score(b).toFixed(1)}</span> ، ${b.stock?b.stock<6?'بقي '+b.stock+' فقط':'متوفر':'غير متوفر'}</small><p><b>${money(b.price)}</b> <s class="text-xs opacity-60">${money(b.old)}</s> <span class="text-xs bg-amber-400 text-black rounded-full px-2">خصم ${Math.round(100-b.price/b.old*100)}%</span></p><div class="flex gap-1 mt-auto text-sm">${addBtn(b)}${heart(b)}</div></article>`).join('')||'<p>لا توجد كتب بهذه التصفية. جرّب تصنيفاً آخر.</p>'
+$('#grid').innerHTML=list.map(b=>`<article class="card p-3 flex flex-col gap-2"><div class="tilt" data-act="book" data-id="${b.id}" tabindex="0" role="button">${cover(b)}</div><button class="font-semibold text-start" data-act="book" data-id="${b.id}">${b.title}</button><small>${b.author}</small><small><span class="text-amber-500">★ ${score(b).toFixed(1)}</span> ، ${b.stock?b.stock<6?'بقي '+b.stock+' فقط':'متوفر':'غير متوفر'}</small><p><b>${money(b.price)}</b> <s class="text-xs opacity-60">${money(b.old)}</s> ${b.old>b.price?`<span class="text-xs bg-amber-400 text-black rounded-full px-2">خصم ${Math.round(100-b.price/b.old*100)}%</span>`:''}</p><div class="flex gap-1 mt-auto text-sm">${addBtn(b)}${heart(b)}</div></article>`).join('')||'<p>لا توجد كتب بهذه التصفية. جرّب تصنيفاً آخر.</p>'
 }
 function renderHeader(){
 $('#cartCount').textContent=Object.values(state.cart).reduce((a,n)=>a+n,0)
@@ -135,7 +139,7 @@ const b=books[id],f=state.format,d=dist(b),n=d.reduce((a,v)=>a+v),mates=bundleMa
 state.book=id
 const full=set.reduce((s,x)=>s+x.price,0)
 const samples=[['قارئ تجريبي',5,'أسلوب ممتع شدّني من الصفحة الأولى.'],['قارئة تجريبية',4,'كتاب يستحق القراءة والنقاش.']]
-open(`<div class="flex flex-col sm:flex-row gap-6 mt-12"><div class="w-40 mx-auto shrink-0">${cover(b)}</div><div class="space-y-3"><h2 class="text-2xl font-bold">${b.title}</h2><p>${b.author}</p><p>${b.about}</p><p class="text-sm">${200+id*34} صفحة ، الناشر: دار مِداد (بيانات تجريبية) ، ISBN: DEMO-${1000+id}</p><div class="flex flex-wrap gap-1">${Object.entries(formats).map(([k,v])=>`<button class="btn ${k===f?'on':''}" data-act="format" data-f="${k}">${v[0]}</button>`).join('')}</div><p class="text-2xl font-bold">${money(price(b,f))}</p>${addBtn(b,f)} ${heart(b)}</div></div>
+page(`<div class="flex flex-col sm:flex-row gap-6 mt-12"><div class="w-40 mx-auto shrink-0">${cover(b)}</div><div class="space-y-3"><h2 class="text-2xl font-bold">${b.title}</h2><p>${b.author}</p><p>${b.about}</p><p class="text-sm">${200+id*34} صفحة ، الناشر: دار مِداد (بيانات تجريبية) ، ISBN: DEMO-${1000+id}</p><div class="flex flex-wrap gap-1">${Object.entries(formats).map(([k,v])=>`<button class="btn ${k===f?'on':''}" data-act="format" data-f="${k}">${v[0]}</button>`).join('')}</div><p class="text-2xl font-bold">${money(price(b,f))}</p>${addBtn(b,f)} ${heart(b)}</div></div>
 ${b.stock?`<div class="card p-4 my-5"><h3 class="font-bold">يُشترى معه غالباً</h3><p>${set.map(x=>x.title).join(' + ')}</p><p><s>${money(full)}</s> <b>${money(set.reduce((s,x)=>s+Math.round(x.price*.9),0))}</b></p><button class="btn pri" data-act="bundle">أضف المجموعة للسلة</button></div>`:''}
 <h3 class="font-bold mt-4">آراء القراء: ${score(b).toFixed(1)} من 5 (${n})</h3>${[5,4,3,2,1].map(s=>`<div class="flex gap-2 items-center text-sm">${s}★<progress class="flex-1 accent-amber-500" max="${n}" value="${d[s]}"></progress>${d[s]}</div>`).join('')}${[...(state.reviews[id]||[]).map(r=>[r.name,r.stars,r.text]),...samples].map(([name,s,t])=>`<p class="py-2"><b>${esc(name)}</b> <span class="text-amber-500">${'★'.repeat(s)}</span><br>${esc(t)}</p>`).join('')}
 <form id="review" class="space-y-2"><input name="name" required class="field" placeholder="اسمك" value="${esc(state.user?.name||'')}"><select name="stars" class="field">${[5,4,3,2,1].map(s=>`<option value="${s}">${s} نجوم</option>`).join('')}</select><textarea name="text" required class="field" placeholder="رأيك في الكتاب"></textarea><button class="btn pri">انشر رأيك</button></form>`)
@@ -195,8 +199,86 @@ document.addEventListener('change',e=>{if(e.target.id==='sort')renderGrid();if(e
 $('#search').addEventListener('input',e=>{const q=e.target.value.trim(),r=q?books.filter(b=>(b.title+b.author+b.genre).includes(q)).slice(0,5):[];$('#suggest').innerHTML=r.map(b=>`<button class="block w-full text-start p-2" data-act="book" data-id="${b.id}">${b.title} <small>(${b.author}، ${b.genre})</small></button>`).join('')||'<p class="p-2">لا توجد نتائج</p>';$('#suggest').classList.toggle('hidden',!q)})
 const star=books[7]
 $('#hero').innerHTML=`<div class="w-48 shrink-0 tilt" data-act="book" data-id="7">${cover(star)}</div><div class="space-y-4"><p class="text-amber-500 font-semibold">كتاب الشهر</p><h1 class="text-4xl font-bold leading-snug">${star.title}</h1><p>${star.about}</p><p class="text-2xl font-bold">${money(star.price)}</p><div class="flex flex-wrap gap-2">${addBtn(star)}<button class="btn" data-act="excerpt">اقرأ مقتطفاً</button></div></div>`
+const SUPABASE_URL='https://tpmyecmzpiojivfdkykm.supabase.co'
+const SUPABASE_KEY='sb_publishable_QwZxsnXkm_iKrT6fd_rFqg_3IU2NIen'
+const db=SUPABASE_URL&&SUPABASE_KEY&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null
+const isbns={0:'9789776382398',1:'9789770933077',3:'9789953892573',6:'9789770932278',7:'9789770907375'}
+function nextCover(img,id){if(!img.dataset.tried&&isbns[id]){img.dataset.tried=1;img.src='https://covers.openlibrary.org/b/isbn/'+isbns[id]+'-L.jpg?default=false'}else img.remove()}
+state.log=store.get('log',{})
+state.address=store.get('address','')
+const synced=['wish','goal','log','address']
+const localSet=store.set
+store.set=(k,v)=>{localSet(k,v);if(db&&state.user?.id&&synced.includes(k))db.from('user_state').upsert({user_id:state.user.id,data:Object.fromEntries(synced.map(x=>[x,state[x]]))}).then(({error})=>error&&toast('تعذّر الحفظ في قاعدة البيانات'))}
+const go=h=>{if(location.hash==='#'+h)route();else location.hash=h}
+const tiles=list=>`<div class="grid grid-cols-2 md:grid-cols-4 gap-4">${list.map(b=>`<div class="card p-3 tilt" data-act="book" data-id="${b.id}" tabindex="0">${cover(b)}<b class="block mt-3">${b.title}</b><small>${b.author} ، ${money(b.price)}</small></div>`).join('')||'<p>لا يوجد شيء هنا بعد.</p>'}</div>`
+const title=t=>`<h2 class="text-2xl font-bold my-5">${t}</h2>`
+const logBox=id=>{const l=state.log[id]||{};return`<form id="track" class="card p-4 mt-4 flex flex-wrap gap-2 items-center"><b>سجل قراءتي</b><select name="status" class="field !w-auto">${['أريد قراءته','أقرؤه الآن','قرأته'].map(x=>`<option ${l.status===x?'selected':''}>${x}</option>`).join('')}</select><label>نسبة التقدم % <input name="percent" type="number" min="0" max="100" value="${l.percent||0}" class="field !w-24"></label><button class="btn pri">احفظ</button></form>`}
+function page(h){$('#view').innerHTML=`<div class="card p-6">${h}</div>${logBox(state.book)}`}
+const box=h=>`<div class="card p-6 max-w-md mx-auto space-y-3">${h}</div>`
+const demoNote=()=>db?'':'<p class="text-sm text-amber-500">وضع تجريبي: قاعدة البيانات غير مربوطة، والبيانات في هذا المتصفح فقط. لا تستخدم كلمة مرور حقيقية.</p>'
+const field=(n,t,p,x='')=>`<input name="${n}" type="${t}" required ${x} class="field" placeholder="${p}">`
+const authPages={
+login:()=>box(`<h2 class="text-2xl font-bold">تسجيل الدخول</h2>${demoNote()}<form id="signin" class="space-y-3">${field('email','email','البريد الإلكتروني')}${field('password','password','كلمة المرور','minlength="8"')}<button class="btn pri w-full">دخول</button></form>${db?`<button class="btn w-full" data-act="google">${google} المتابعة باستخدام Google</button>`:''}<a class="block text-emerald-600" href="#register">ليس لديك حساب؟ أنشئ حساباً</a>`),
+register:()=>box(`<h2 class="text-2xl font-bold">إنشاء حساب</h2>${demoNote()}<form id="signup" class="space-y-3">${field('name','text','الاسم')}${field('email','email','البريد الإلكتروني')}${field('password','password','كلمة المرور (8 أحرف على الأقل)','minlength="8"')}<button class="btn pri w-full">إنشاء الحساب</button></form><a class="block text-emerald-600" href="#login">لديك حساب؟ سجّل الدخول</a>`),
+verify:()=>box(`<h2 class="text-2xl font-bold">تأكيد البريد</h2><p>${state.pending?(db?'أرسلنا رمز التأكيد إلى '+esc(state.pending.email):'رمزك التجريبي (لا يُرسل بريد): '+state.pending.code):'ابدأ بإنشاء حساب.'}</p><form id="verify" class="space-y-3">${field('token','text','رمز التأكيد','inputmode="numeric"')}<button class="btn pri w-full">تأكيد</button></form>`)
+}
+function account(){
+if(!state.user)return authPages.login()
+const points=Math.floor(state.orders.reduce((s,o)=>s+o.total,0)/10)
+return box(`<h2 class="text-2xl font-bold">${esc(state.user.name)}</h2><p>${esc(state.user.email)} ، نقاطك: ${points}</p><form id="addr" class="space-y-2"><textarea name="address" class="field" placeholder="عنوان الشحن">${esc(state.address)}</textarea><button class="btn">احفظ العنوان</button></form><button class="btn" data-act="logout">تسجيل الخروج</button>`)+title('طلباتي')+(state.orders.map(o=>{const step=Math.min(3,Math.floor((Date.now()-o.time)/60000));return`<div class="card p-4 my-2"><b>${money(o.total)}</b> ، ${new Date(o.time).toLocaleDateString('ar-EG')}<p>${esc(o.items)}</p><p class="text-emerald-600">${['تم الاستلام','قيد التجهيز','في الطريق','تم التسليم'][step]} (تتبع تجريبي)</p></div>`}).join('')||'<p>لا توجد طلبات بعد.</p>')+title('المفضلة')+tiles(books.filter(b=>state.wish.includes(b.id)))+title('سجل قراءتي')+(Object.entries(state.log).map(([id,l])=>`<p>${books[id].title}: ${l.status} (${l.percent}%)</p>`).join('')||'<p>أضف حالة القراءة من صفحة أي كتاب.</p>')
+}
+function route(){
+const [p='',id]=location.hash.slice(1).split('/'),v=$('#view'),home=!p||p==='home'
+$('#modal').close()
+$('#top').hidden=!home
+$('#catalog').hidden=p!=='books'
+v.innerHTML=''
+if(home)v.innerHTML=title('الأكثر مبيعاً')+tiles([...books].sort((a,b)=>b.sales-a.sales).slice(0,4))
+else if(p==='book'&&books[id]){state.format='paper';showBook(+id)}
+else if(p==='authors')v.innerHTML=title('المؤلفون')+`<div class="flex flex-wrap gap-2">${books.map(b=>`<a class="btn" href="#author/${b.id}">${b.author}</a>`).join('')}</div>`
+else if(p==='author'&&books[id])v.innerHTML=title(books[id].author)+tiles(books.filter(b=>b.author===books[id].author))
+else if(p==='offers')v.innerHTML=title('العروض')+tiles(books.filter(b=>b.old>b.price))
+else if(p==='account')v.innerHTML=account()
+else if(authPages[p])v.innerHTML=authPages[p]()
+scrollTo(0,0)
+}
+async function setUser(u){
+state.user={id:u.id,email:u.email,name:u.user_metadata?.name||u.user_metadata?.full_name||u.email.split('@')[0]}
+store.set=localSet
+const [mine,orders]=await Promise.all([db.from('user_state').select('data').maybeSingle(),db.from('orders').select('data').order('created_at',{ascending:false})])
+if(mine.error||orders.error)toast('تعذّر تحميل بياناتك')
+else{Object.assign(state,{wish:[],log:{},address:'',goal:{target:24,read:0}},mine.data?.data);state.orders=orders.data.map(x=>x.data);syncOn()}
+renderHeader();renderGoal();renderGrid()
+}
+const cloudSet=store.set
+const syncOn=()=>{store.set=cloudSet}
+Object.assign(forms,{
+async signup(d){if(!db){state.pending={...d,password:'',code:String(Math.floor(100000+Math.random()*900000))};return go('verify')}const {data,error}=await db.auth.signUp({email:d.email,password:d.password,options:{data:{name:d.name}}});if(error)return toast(error.message);if(data.session){await setUser(data.session.user);return go('account')}state.pending={email:d.email};go('verify')},
+async verify(d){if(!state.pending)return go('register');if(!db){if(d.token!==state.pending.code)return toast('الرمز غير صحيح');localSet('account',{name:state.pending.name,email:state.pending.email});login(store.get('account'));return go('account')}const {data,error}=await db.auth.verifyOtp({email:state.pending.email,token:d.token.trim(),type:'signup'});if(error)return toast('الرمز غير صحيح أو انتهت صلاحيته');await setUser(data.user);go('account')},
+async signin(d){if(!db){const a=store.get('account');if(a?.email!==d.email)return toast('أنشئ حساباً أولاً');login(a);return go('account')}const {data,error}=await db.auth.signInWithPassword(d);if(error)return toast('تعذّر الدخول: تأكد من بياناتك ومن تأكيد البريد');await setUser(data.user);go('account')},
+addr(d){state.address=d.address;store.set('address',d.address);toast('تم حفظ العنوان')},
+track(d){state.log[state.book]={status:d.status,percent:Math.min(100,Math.max(0,+d.percent||0))};store.set('log',state.log);toast('تم تحديث سجل القراءة')},
+async review(d){if(!state.user){toast('سجّل الدخول لكتابة رأيك');return go('login')}if(!d.text.trim())return toast('اكتب رأيك');const review={name:state.user.name,stars:+d.stars,text:d.text};if(db){const {error}=await db.from('reviews').insert({...review,book_id:state.book,user_id:state.user.id});if(error)return toast('تعذّر نشر الرأي')}(state.reviews[state.book]??=[]).unshift(review);localSet('reviews',state.reviews);showBook(state.book);renderGrid();toast('نُشر رأيك')}
+})
+const localOrder=forms.order
+forms.order=async d=>{localOrder(d);if(db){const {error}=await db.from('orders').insert({user_id:state.user.id,data:state.orders[0]});if(error)toast('لم يُحفظ الطلب في قاعدة البيانات')}}
+showOrders=()=>go('account')
+const openCheckout=actions.checkout
+Object.assign(actions,{
+checkout(){if(!state.user){$('#drawer').close();return go('login')}openCheckout();$('#order [name=address]').value=state.address},
+book(e){$('#suggest').classList.add('hidden');go('book/'+e.id)},
+auth(){go('login')},
+orders(){go('account')},
+profile(){go('account')},
+wishlist(){go('account')},
+goal(){go('home')},
+async google(){const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}});if(error)toast(error.message)},
+async logout(){if(db){await db.auth.signOut();store.set=localSet;Object.assign(state,{wish:[],log:{},address:'',orders:[]});['wish','log','address','orders'].forEach(k=>localSet(k,state[k]))}state.user=null;localSet('user',null);renderHeader();renderGrid();go('home')}
+})
+addEventListener('hashchange',route)
+if(db){db.from('reviews').select('book_id,name,stars,text').order('created_at',{ascending:false}).then(({data})=>{if(!data)return;state.reviews={};data.forEach(x=>(state.reviews[x.book_id]??=[]).push(x));renderGrid();route()});db.auth.getSession().then(async({data})=>{if(data.session){await setUser(data.session.user);route()}else{state.user=null;renderHeader()}})}
 if(store.get('dark',false))document.documentElement.classList.add('dark')
-renderHeader();renderGoal();renderGrid();renderCart()
+renderHeader();renderGoal();renderGrid();renderCart();route()
 </script>
 </body>
 </html>
